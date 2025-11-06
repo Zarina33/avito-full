@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product SEO Description Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .image-upload {
+            border: 3px dashed #e0e0e0;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f9f9f9;
+        }
+
+        .image-upload:hover {
+            border-color: #667eea;
+            background: #f0f0ff;
+        }
+
+        .image-upload.dragover {
+            border-color: #667eea;
+            background: #e8e8ff;
+        }
+
+        .image-preview {
+            max-width: 100%;
+            max-height: 300px;
+            margin-top: 20px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .image-preview.show {
+            display: block;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results {
+            display: none;
+            margin-top: 40px;
+            padding-top: 40px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .result-section {
+            margin-bottom: 30px;
+        }
+
+        .result-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .result-content {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .metadata {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .metadata-item {
+            background: #f0f0ff;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .metadata-item strong {
+            color: #667eea;
+        }
+
+        .error {
+            display: none;
+            background: #fee;
+            border: 2px solid #fcc;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .success-icon {
+            color: #4caf50;
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Product SEO Description Generator</h1>
+            <p>Загрузите изображение товара и заполните свойства для генерации SEO-описания</p>
+        </div>
+
+        <div class="main-card">
+            <form id="productForm">
+                <div class="form-grid">
+                    <!-- Image Upload Section -->
+                    <div class="form-section">
+                        <h2>📸 Изображение товара</h2>
+                        <div class="image-upload" id="imageUpload">
+                            <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                            <div id="uploadText">
+                                <p style="font-size: 3rem; margin-bottom: 10px;">📤</p>
+                                <p style="font-size: 1.1rem; color: #666;">Нажмите или перетащите изображение</p>
+                                <p style="font-size: 0.9rem; color: #999; margin-top: 10px;">JPEG, PNG, WebP (макс. 10MB)</p>
+                            </div>
+                            <img id="imagePreview" class="image-preview" alt="Preview">
+                        </div>
+                    </div>
+
+                    <!-- Product Properties Section -->
+                    <div class="form-section">
+                        <h2>📝 Свойства товара</h2>
+                        
+                        <div class="form-group">
+                            <label for="productName">Название товара *</label>
+                            <input type="text" id="productName" placeholder="Например: Кожаная куртка" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="category">Категория</label>
+                            <input type="text" id="category" placeholder="Например: Верхняя одежда">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="brand">Бренд</label>
+                            <input type="text" id="brand" placeholder="Например: Premium Fashion">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="color">Цвет</label>
+                            <input type="text" id="color" placeholder="Например: Черный">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="material">Материал</label>
+                            <input type="text" id="material" placeholder="Например: Натуральная кожа">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="size">Размер</label>
+                            <input type="text" id="size" placeholder="Например: L">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="price">Цена ($)</label>
+                            <input type="number" id="price" step="0.01" placeholder="299.99">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn" id="submitBtn">
+                    ✨ Сгенерировать SEO-описание
+                </button>
+            </form>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p style="color: #667eea; font-size: 1.1rem;">Генерируем описание...</p>
+                <p style="color: #999; margin-top: 10px;">Это может занять несколько секунд</p>
+            </div>
+
+            <div class="error" id="error"></div>
+
+            <div class="results" id="results">
+                <div class="success-icon">✅</div>
+                
+                <div class="result-section">
+                    <h3>📸 Описание изображения</h3>
+                    <div class="result-content" id="imageDescription"></div>
+                </div>
+
+                <div class="result-section">
+                    <h3>📝 SEO-оптимизированное описание</h3>
+                    <div class="result-content" id="finalDescription"></div>
+                </div>
+
+                <div class="metadata" id="metadata"></div>
+
+                <button class="btn" onclick="resetForm()" style="margin-top: 20px;">
+                    🔄 Создать новое описание
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000/api/v1/generate-description';
+        
+        let selectedFile = null;
+
+        // Image upload handling
+        const imageUpload = document.getElementById('imageUpload');
+        const imageInput = document.getElementById('imageInput');
+        const imagePreview = document.getElementById('imagePreview');
+        const uploadText = document.getElementById('uploadText');
+
+        imageUpload.addEventListener('click', () => imageInput.click());
+
+        imageInput.addEventListener('change', (e) => {
+            handleFileSelect(e.target.files[0]);
+        });
+
+        // Drag and drop
+        imageUpload.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            imageUpload.classList.add('dragover');
+        });
+
+        imageUpload.addEventListener('dragleave', () => {
+            imageUpload.classList.remove('dragover');
+        });
+
+        imageUpload.addEventListener('drop', (e) => {
+            e.preventDefault();
+            imageUpload.classList.remove('dragover');
+            handleFileSelect(e.dataTransfer.files[0]);
+        });
+
+        function handleFileSelect(file) {
+            if (!file) return;
+
+            if (!file.type.startsWith('image/')) {
+                showError('Пожалуйста, выберите изображение');
+                return;
+            }
+
+            if (file.size > 10 * 1024 * 1024) {
+                showError('Файл слишком большой. Максимальный размер: 10MB');
+                return;
+            }
+
+            selectedFile = file;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                imagePreview.src = e.target.result;
+                imagePreview.classList.add('show');
+                uploadText.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Form submission
+        document.getElementById('productForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!selectedFile) {
+                showError('Пожалуйста, загрузите изображение товара');
+                return;
+            }
+
+            const properties = {
+                name: document.getElementById('productName').value,
+                category: document.getElementById('category').value || undefined,
+                brand: document.getElementById('brand').value || undefined,
+                color: document.getElementById('color').value || undefined,
+                material: document.getElementById('material').value || undefined,
+                size: document.getElementById('size').value || undefined,
+                price: document.getElementById('price').value ? parseFloat(document.getElementById('price').value) : undefined
+            };
+
+            // Remove undefined values
+            Object.keys(properties).forEach(key => 
+                properties[key] === undefined && delete properties[key]
+            );
+
+            await generateDescription(selectedFile, properties);
+        });
+
+        async function generateDescription(imageFile, properties) {
+            const loading = document.getElementById('loading');
+            const results = document.getElementById('results');
+            const error = document.getElementById('error');
+            const submitBtn = document.getElementById('submitBtn');
+
+            // Show loading
+            loading.classList.add('show');
+            results.classList.remove('show');
+            error.classList.remove('show');
+            submitBtn.disabled = true;
+
+            try {
+                const formData = new FormData();
+                formData.append('image', imageFile);
+                formData.append('properties', JSON.stringify(properties));
+
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Ошибка при генерации описания');
+                }
+
+                const result = await response.json();
+                displayResults(result);
+
+            } catch (err) {
+                showError(err.message);
+            } finally {
+                loading.classList.remove('show');
+                submitBtn.disabled = false;
+            }
+        }
+
+        function displayResults(result) {
+            document.getElementById('imageDescription').textContent = result.image_description;
+            document.getElementById('finalDescription').textContent = result.final_description;
+
+            const metadata = document.getElementById('metadata');
+            metadata.innerHTML = `
+                <div class="metadata-item">
+                    <strong>⏱️ Время обработки:</strong> ${result.metadata.processing_time_seconds}s
+                </div>
+                <div class="metadata-item">
+                    <strong>📁 Файл:</strong> ${result.metadata.image_filename}
+                </div>
+                <div class="metadata-item">
+                    <strong>📏 Размер:</strong> ${(result.metadata.image_size_bytes / 1024).toFixed(2)} KB
+                </div>
+                <div class="metadata-item">
+                    <strong>🕐 Время:</strong> ${new Date(result.metadata.timestamp).toLocaleString('ru-RU')}
+                </div>
+            `;
+
+            document.getElementById('results').classList.add('show');
+        }
+
+        function showError(message) {
+            const error = document.getElementById('error');
+            error.textContent = '❌ ' + message;
+            error.classList.add('show');
+        }
+
+        function resetForm() {
+            document.getElementById('productForm').reset();
+            selectedFile = null;
+            imagePreview.classList.remove('show');
+            uploadText.style.display = 'block';
+            document.getElementById('results').classList.remove('show');
+            document.getElementById('error').classList.remove('show');
+        }
+    </script>
+</body>
+</html>
+
